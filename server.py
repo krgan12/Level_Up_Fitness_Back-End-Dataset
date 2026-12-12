@@ -179,7 +179,7 @@ def populate_dataset():
             # formatted_time = random_date.strftime("%I:%M %p")
 
             start_date = date.date(2026, 11, 1)
-            end_date = date.date(2027, 1, 31)
+            end_date = date.date(2026, 11, 30)
 
             date_difference = (end_date - start_date).days
 
