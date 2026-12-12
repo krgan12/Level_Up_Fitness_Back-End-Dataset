@@ -168,12 +168,12 @@ def populate_dataset():
             workout = {
                 "date": current_date.strftime(f"%B %d, %Y at {current_time}"),
                 "exercise": random.choice(list(exercises.keys())),
-                "duration": f"{duration} mins",
+                "duration": f"{random.randint(1, 60)} mins",
                 "muscle_group": muscle_groups_entry_formatted,
                 "equipment": equipment_entry_formatted,
                 "weight": f"{random.randint(1, 100)} kg",
-                "sets": sets,
-                "reps": reps,
+                "sets": random.randint(1, 20),
+                "reps": random.randint(1, 20),
             }
 
             workouts.append(workout)
