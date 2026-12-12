@@ -5,6 +5,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report
 
+import calendar
+
 # Back-end API connection
 api_url = "https://level-up-fitness-back-end-dataset.onrender.com/workout-history"
 
@@ -106,7 +108,7 @@ for user in workout_data:
         workout_date = pd.to_datetime(workout.get("date"), errors="coerce")
 
         # Ignore invalid dates
-        if pd.isna(workout_data):
+        if pd.isna(workout_date):
             continue
 
         # Extract workout information
@@ -134,10 +136,153 @@ df = pd.DataFrame(workout_records)
 df = df.dropna(subset=["sets", "reps"])
 
 # Ensure positive values
-df = df[(df["sets" > 0]) & (df["reps"] > 0)]
+df = df [
+    (df["sets"] > 0) & (df["reps"] > 0)
+]
 
 print("\nProcessed Workout Dataset: ")
 print(df.head())
 
 print("\nTotal Workouts: ", len(df))
 
+
+def calculate_monthly_features(df):
+
+    monthly_results = []
+
+    # Expanded muscle groups into individual records
+    expanded_workouts = []
+
+    for _, workout in df.iterrows():
+
+        for muscle in workout["muscle_groups"]:
+
+            expanded_workouts.append({
+                "user_id": workout["user_id"],
+                "username": workout["username"],
+                "date": workout["date"],
+                "exercise": workout["exercise"],
+                "muscle": muscle,
+                "sets": workout["sets"],
+                "reps": workout["reps"],
+            })
+
+    Muscle_df = pd.DataFrame(expanded_workouts)
+
+    # Process each user and month
+    Muscle_df['month'] = (
+        Muscle_df['date'].dt.to_period("M")
+    )
+
+    grouped = Muscle_df.groupby(
+        ["user_id", "username", "month"]
+    )
+
+    for (user_id, username, month), user_month in grouped:
+
+        days_in_month = calendar.monthrange(
+            month.year,
+            month.month
+        )[1]
+
+        total_weeks = days_in_month / 7
+
+        for region, muscles in body_regions.items():
+
+            region_workouts = user_month[
+                user_month["muscle"].isin(muscles)
+            ]
+
+            if region_workouts.empty:
+                continue
+
+            # Unique training dates
+            sessions = region_workouts[
+                "date"
+            ].dt.date.nunique()
+
+            # Total sets
+            total_sets = region_workouts["sets"].sum()
+
+            # Average reps per set
+            average_reps = region_workouts["reps"].mean()
+
+            # Number of different weeks trained
+            active_weeks = (
+                region_workouts['date']
+                    .dt.to_period("W")
+                    .nunique()
+            )
+
+            # Average weekly training frequency
+            weekly_frequency = sessions /total_weeks
+
+            # Average weekly sets
+            weekly_sets = total_sets / total_weeks
+
+            monthly_results.append({
+                
+                "user_id": user_id,
+                "username": username,
+                "month": str(month),
+                "region": region,
+                "sessions": sessions,
+                "total_sets": total_sets,
+                "average_reps": average_reps,
+                "weekly_frequency": weekly_frequency,
+                "weekly_sets": weekly_sets,
+                "active_weeks": active_weeks,
+                "total_weeks": total_weeks,
+            })
+    
+    return pd.DataFrame(monthly_results)
+
+def calculate_progress(row):
+
+    # 1. Training frequency
+    # 2. Target: 2 sessions / week
+
+    frequency_score = min(row["weekly_frequency"] / 2, 1)
+
+    # 2. Sets completed 
+    # Target: 12 sets / week
+
+    sets_score = min(row["weekly_sets"] / 12)
+
+    # 3. Repetitions
+    # Target range: 0-15 repetitions
+
+    reps = row['average_reps']
+
+    if 8 <= reps <= 15:
+        reps_score = 1
+
+    else:
+        reps_score = max(0, 1 - min(abs(reps - 11.5) / 11.5, 1))
+
+    # 4. Training consistency
+    consistency_score = min(row['active_weeks'] / row['total_weeks'], 1)
+
+    # Combine progress percentage
+    progress = (frequency_score * 0.4 + sets_score * 0.35 + reps_score * 0.15 + consistency_score * 0.1) * 100
+
+    return round(progress, 2)
+
+# Calculate progress for each body region
+
+monthly_df = calculate_monthly_features(df)
+
+monthly_df['progress_percentage'] = monthly_df.apply(calculate_progress, sets=1)
+
+# print("\nMonthly Muscle Statistics: ")
+
+print("\nMonthly Progress Percentages: ")
+
+print(monthly_df)
+
+print(monthly_df[
+    "username",
+    "month",
+    "region",
+    "progress_percentage"
+])
