@@ -164,9 +164,38 @@ def populate_dataset():
             equipment_entry = str(exercises[random.choice(list(exercises.keys()))]["equipment"])
             
             equipment_entry_formatted = equipment_entry.replace("'","").replace("[", "").replace("]","")#.replace(",","")
+
+            #random_date = current_date - date.timedelta(days=random.randint(0, 365))
+            
+            random_hour = random.randint(0, 23)
+            random_minute = random.randint(0, 59)
+
+            random_time = date.time(random_hour, random_minute)
+
+            # formatted_date = random_date.strftime("%B %d, %Y")
+            # formatted_time = random_date.strftime("%I:%M %p")
+
+            # formatted_date = random_date.strftime("%B %d, %Y")
+            # formatted_time = random_date.strftime("%I:%M %p")
+
+            start_date = date.date(2026, 11, 1)
+            end_date = date.date(2027, 1, 31)
+
+            date_difference = (end_date - start_date).days
+
+            random_date = start_date + date.timedelta(days=random.randint(0, date_difference))
+
+            formatted_date = random_date.strftime("%B %d, %Y")
+            formatted_time = random_date.strftime("%I:%M %p")
+
+            print(random_date.strftime("%B %d, Y"))
+
+            current_time = date.datetime.now()
+
+            current_time.strftime("%I:%M %p")
                
             workout = {
-                "date": current_date.strftime(f"%B %d, %Y at {current_time}"),
+                "date": f"{formatted_date} at {formatted_time}", #current_date.strftime(f"%B %d, %Y at {current_time}"),
                 "exercise": random.choice(list(exercises.keys())),
                 "duration": f"{random.randint(1, 60)} mins",
                 "muscle_group": muscle_groups_entry_formatted,
