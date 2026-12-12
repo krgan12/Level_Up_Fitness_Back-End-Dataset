@@ -247,7 +247,7 @@ def calculate_progress(row):
     # 2. Sets completed 
     # Target: 12 sets / week
 
-    sets_score = min(row["weekly_sets"] / 12)
+    sets_score = min(row["weekly_sets"] / 12, 1)
 
     # 3. Repetitions
     # Target range: 0-15 repetitions
@@ -272,7 +272,7 @@ def calculate_progress(row):
 
 monthly_df = calculate_monthly_features(df)
 
-monthly_df['progress_percentage'] = monthly_df.apply(calculate_progress, sets=1)
+monthly_df['progress_percentage'] = monthly_df.apply(calculate_progress, axis=0)
 
 # print("\nMonthly Muscle Statistics: ")
 
