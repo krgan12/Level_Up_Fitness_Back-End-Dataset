@@ -272,7 +272,16 @@ def calculate_progress(row):
 
 monthly_df = calculate_monthly_features(df)
 
-monthly_df['progress_percentage'] = monthly_df.apply(calculate_progress, axis=0)
+print("\nMonthly DataFrame Columns: ")
+print(monthly_df.columns.tolist())
+
+print("\nMonthly DataFrame Shape: ")
+print(monthly_df.shape)
+
+print("\nMonthly DataFrame Contents: ")
+print(monthly_df.head())
+
+monthly_df['progress_percentage'] = monthly_df.apply(calculate_progress, axis=1)
 
 # print("\nMonthly Muscle Statistics: ")
 
@@ -281,8 +290,10 @@ print("\nMonthly Progress Percentages: ")
 print(monthly_df)
 
 print(monthly_df[
-    "username",
-    "month",
-    "region",
-    "progress_percentage"
+    [
+        "username",
+        "month",
+        "region",
+        "progress_percentage"
+    ]
 ])

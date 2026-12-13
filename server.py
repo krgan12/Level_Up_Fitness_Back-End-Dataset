@@ -179,7 +179,7 @@ def populate_dataset():
             # formatted_time = random_date.strftime("%I:%M %p")
 
             start_date = date.date(2026, 11, 1)
-            end_date = date.date(2026, 11, 30)
+            end_date = date.date(2026, 11, 25)
 
             date_difference = (end_date - start_date).days
 
@@ -201,8 +201,8 @@ def populate_dataset():
                 "muscle_group": muscle_groups_entry_formatted,
                 "equipment": equipment_entry_formatted,
                 "weight": f"{random.randint(1, 100)} kg",
-                "sets": random.randint(1, 20),
-                "reps": random.randint(1, 20),
+                "sets": random.randint(1, 10),
+                "reps": random.randint(1, 10),
             }
 
             workouts.append(workout)
