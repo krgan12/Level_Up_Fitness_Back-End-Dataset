@@ -440,3 +440,54 @@ print(
         ]
     ]
 )
+
+print("\n===================================")
+print("              LEVEL UP FITNESS ML")
+print("              MONTHLY MUSCLE ANALYTICS")
+print("=====================================")
+
+for username in monthly_df['username'].unique():
+
+    user_data = monthly_df[
+        monthly_df['username'] == username
+    ]
+
+    print(f"\nUSER: {username}")
+
+    for _, row in user_data.iterrows():
+
+        print("\n--------------------------------")
+
+        print(f"Month: {row['month']}")
+
+        print(f"Body region: {row['region']}")
+
+        print(f"Monthly Progress: "
+              f"{row['progress_percentage']}%"
+        )
+
+        print(f"Classification: "
+              f"{row['predicted_class']}"
+        )
+
+        print(
+            f"Model Confidence: "
+            f"{row['confidence']}%"
+        )
+
+        print(
+            f"Trainins Sessions: "
+            f"{row['sessions']}"
+        )
+
+        print(
+            f"Total Sets: "
+            f"{row['total_sets']}"
+        )
+
+        print(
+            f"Average Reps: "
+            f"{row['average_reps']:.1f}"
+        )
+        
+print("\n=====================================")
