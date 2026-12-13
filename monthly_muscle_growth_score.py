@@ -909,3 +909,6 @@ def get_analytics():
     results = monthly_df.to_dict(orient='records')
 
     return jsonify({"analytics": results})
+
+if __name__ == '__main__':
+    app.run(debug=True)
