@@ -149,7 +149,7 @@ def populate_dataset():
 
         selected_muscle_groups = exercises[selected_exercise]['muscle_groups']
 
-        workout_quantity = random.randint(1, 25)
+        workout_quantity = random.randint(1, 50)
         
         workouts = []
 
