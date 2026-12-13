@@ -26,7 +26,7 @@ workout_data = response.json()
 
 print("Dataset successfully retrieved!")
 
-print(workout_data)
+#print(workout_data)
 
 # Mapping the exercises to the muscle groups
 exercise_mapping = {
