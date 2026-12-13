@@ -489,5 +489,4 @@ for username in monthly_df['username'].unique():
             f"Average Reps: "
             f"{row['average_reps']:.1f}"
         )
-        
 print("\n=====================================")
