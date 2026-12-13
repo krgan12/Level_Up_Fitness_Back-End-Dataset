@@ -476,7 +476,7 @@ for username in monthly_df['username'].unique():
         )
 
         print(
-            f"Trainins Sessions: "
+            f"Training Sessions: "
             f"{row['sessions']}"
         )
 
