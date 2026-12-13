@@ -269,7 +269,6 @@ def calculate_progress(row):
     return round(progress, 2)
 
 # Calculate progress for each body region
-
 monthly_df = calculate_monthly_features(df)
 
 print("\nMonthly DataFrame Columns: ")
