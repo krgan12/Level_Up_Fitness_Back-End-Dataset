@@ -297,3 +297,146 @@ print(monthly_df[
         "progress_percentage"
     ]
 ])
+
+# Convert numerical values into normalized ML features
+monthly_df['frequency_score'] = (
+    monthly_df["weekly_frequency"] / 2
+).clip(0, 1)
+
+monthly_df['sets_score'] = (
+    monthly_df['weekly_sets'] / 12
+).clip(0, 1)
+
+monthly_df['reps_score'] = monthly_df['average_reps'].apply(
+    lambda reps: 1 if 8 <= 15 else max(
+        0, 1 - min(abs(reps - 11.5) / 11.5, 1)
+    )
+)
+
+monthly_df['consistency_score'] = (
+    monthly_df['active_weeks'] / 
+    monthly_df['total_weeks']
+).clip(0, 1)
+
+# Generate training labels from our scoring metrics
+def classify_progress(score):
+
+    if score < 40:
+        return "Poor"
+
+    elif score < 65:
+        return "Moderate"
+
+    elif score < 85:
+        return "Good"
+
+    else:
+        return "Excellent"
+
+monthly_df['progress_class'] = (
+    monthly_df['progress_percentage'].apply(
+        classify_progress
+    )
+)
+
+# Select ML Features
+Features = [
+    'frequency_score',
+    'sets_score',
+    'reps_score',
+    'consistency_score'
+]
+
+X = monthly_df[Features]
+
+y = monthly_df["progress_class"]
+
+# Initialize Random Forest
+rf_classifier = RandomForestClassifier(
+    n_estimators = 100,
+    max_depth = 5,
+    random_state = 42
+)
+
+# Determine whether we have enough data for a holdout evaluation
+
+class_counts = y.value_counts()
+
+number_of_classes = y.nunique()
+
+test_size = max (1, int(len(monthly_df) * 0.25 + 0.5))
+
+train_size = len(monthly_df) - test_size
+
+can_evaluate = (
+    
+    len(monthly_df) >= 10 and
+    
+    class_counts.min() >= 2 and
+
+    test_size >= number_of_classes and
+
+    train_size >= number_of_classes
+
+)
+
+if can_evaluate:
+
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size = 0.25, random_state = 42, stratify = y)
+
+    # Train the model
+    rf_classifier.fit(X_train, y_train)
+
+    # Test model
+    y_pred = rf_classifier.predict(X_test)
+
+    accuracy = accuracy_score(y_test, y_pred)
+
+    print("\nRandom Forest Model Evaluation")
+
+    print(f"Accuracy: {accuracy:.2f}")
+
+    print("\nClassification Report: \n",
+          classification_report(
+              y_test,
+              y_pred,
+              zero_division=0
+          )
+    )
+
+else:
+    print("\nInsufficient labelled examples for a reliable "
+          "holdout evaluation."
+    )
+
+    print("Training the prototype using all available records.")
+
+    rf_classifier.fit(X, y)
+
+# Generate predictions for all monthly records
+
+monthly_df['predicted_class'] = (
+    rf_classifier.predict(X)
+)
+
+# Classification confidence
+probabilities = rf_classifier.predict_proba(X)
+
+monthly_df['confidence'] = (
+    probabilities.max(axis=1) * 100
+).round(2)
+
+print("\nRandom Forest Predictions")
+
+print(
+    monthly_df[
+        [
+            "username",
+            "month",
+            "region",
+            "progress_percentage",
+            "predicted_class",
+            "confidence"
+        ]
+    ]
+)
